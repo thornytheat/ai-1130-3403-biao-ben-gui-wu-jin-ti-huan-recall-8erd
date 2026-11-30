@@ -1,0 +1,30 @@
+{
+  "model": "museum-08",
+  "hinges": [
+    {
+      "sku": "M08-A",
+      "code": "MUSEUM08",
+      "pitch": 38,
+      "kg": 18,
+      "stock": 4
+    },
+    {
+      "sku": "X38",
+      "code": "UNIV",
+      "pitch": 39,
+      "kg": 25,
+      "stock": 9
+    },
+    {
+      "sku": "M08-B",
+      "code": "MUSEUM08",
+      "pitch": 42,
+      "kg": 8,
+      "stock": 6
+    }
+  ],
+  "pitch": 38,
+  "tolerance": 1,
+  "door_kg": 30,
+  "limit": 2
+}
