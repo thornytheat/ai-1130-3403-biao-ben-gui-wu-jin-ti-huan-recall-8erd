@@ -47,3 +47,28 @@
 输入字段 `approved_hinges`、`blocked_hinges`、`limit`。
   
 对账字段 `decision`、`handoff.pick.0.sku`、`handoff.desk`、`handoff.release_checks.0.shop_checks`、`handoff.release_checks.1.shop_checks`。
+
+## 发布差异单
+
+`compare`（CLI `compare <原单据> <修订单据>`，HTTP `POST /api/compare`）从现有入口各自重放两份单据，复用以上决策阶段，最终只交出一张发布差异单 `action`。差异单不重复列出未受影响的阶段内容，只给出库房要执行的发布动作：
+
+- `withdraw` —— 原单已备料、更正后不再领用，须撤回库房；每项原因记于 `withdraw_reasons`，取值为 `load-exceeds-rating`（额定不足作废）、`capacity-trim`（仅超出清单容量、仍可供别处）或 `no-longer-approved`。
+- `keep` —— 两单都在拣货位、仍可领用。
+- `substitutes` —— 更正后替补进入拣货的货号。
+- `compatible_only` —— 编码更正后与目录只剩尺寸近似、只能按兼容件列明的货号；曾属原厂渠道而现已失去原厂身份的列入 `brand_voided`。
+- `voided` —— 承重规则更新后原先放行、现额定不足而作废的货号。额定不足的件不得出现在 `keep` 或 `substitutes`；未获替补的缺口写入 `purchase_handoff` 交接采购。
+
+`outcome` 结合替补是否齐全（`substitutes_complete`）与已备料状态（`prepared`）裁决：
+
+| outcome | 条件 |
+| --- | --- |
+| `no-change` | 无撤回、无替补、无作废 |
+| `issue` | 原单未备料，整单换发 |
+| `recall-and-source` | 已备料但无一可发，整单撤回并转采购 |
+| `swap` | 已备料、有坏件且替补齐全，只替换坏件 |
+| `swap-and-source` | 已备料、有坏件但替补不全，替换后采购 |
+| `trim` | 仅因清单容量缩减退回，仍可领用 |
+| `relabel` | 仅原厂身份失效，按兼容件改标签发 |
+| `augment` | 已备料但更正后新增替补拣货，原领用依据保留并追加 |
+
+重复执行同一份更正目录时，撤回名单与可领名单保持一致。
